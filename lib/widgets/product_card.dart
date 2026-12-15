@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../models/product.dart';
@@ -33,10 +34,10 @@ class ProductCard extends StatelessWidget {
                 children: [
                   Hero(
                     tag: 'product-${product.id}',
-                    child: Image.network(
-                      product.thumbnail,
+                    child: CachedNetworkImage(
+                      imageUrl: product.thumbnail,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) =>
+                      errorWidget: (context, url, error) =>
                           const Icon(Icons.image_not_supported),
                     ),
                   ),

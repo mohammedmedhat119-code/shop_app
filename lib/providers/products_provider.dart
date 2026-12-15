@@ -60,7 +60,9 @@ class ProductsNotifier extends Notifier<ProductsState> {
         isLoading: false,
         hasMore: items.length == ApiService.pageSize,
       );
+      await _saveCache();
     } on DioException catch (e) {
+      if (_showCachedProducts()) return;
       state = state.copyWith(isLoading: false, errorMessage: _messageFor(e));
     }
   }
@@ -82,9 +84,23 @@ class ProductsNotifier extends Notifier<ProductsState> {
         query: state.query,
         hasMore: items.length == ApiService.pageSize,
       );
+      await _saveCache();
     } on DioException catch (e) {
       state = state.copyWith(errorMessage: _messageFor(e));
     }
+  }
+
+  Future<void> _saveCache() async {
+    if (state.query.isNotEmpty) return;
+    await ref.read(storageServiceProvider).saveCachedProducts(state.products);
+  }
+
+  bool _showCachedProducts() {
+    if (state.query.isNotEmpty || state.products.isNotEmpty) return false;
+    final cached = ref.read(storageServiceProvider).cachedProducts;
+    if (cached.isEmpty) return false;
+    state = ProductsState(products: cached, hasMore: false);
+    return true;
   }
 
   String _messageFor(DioException e) {

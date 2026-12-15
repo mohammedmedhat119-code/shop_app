@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -36,10 +37,10 @@ class DetailsScreen extends ConsumerWidget {
             Center(
               child: Hero(
                 tag: 'product-${product.id}',
-                child: Image.network(
-                  product.thumbnail,
+                child: CachedNetworkImage(
+                  imageUrl: product.thumbnail,
                   height: 250,
-                  errorBuilder: (context, error, stackTrace) =>
+                  errorWidget: (context, url, error) =>
                       const Icon(Icons.image_not_supported, size: 100),
                 ),
               ),
